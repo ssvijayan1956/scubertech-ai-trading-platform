@@ -1,0 +1,19 @@
+streamlit>=1.68.0
+langgraph>=1.0.10
+langchain>=1.3,<2.0
+langchain-core>=1.2.17
+langchain-groq>=1.0,<2.0
+langchain-deepseek>=1.0.1,<2.0
+fastapi>=0.110
+uvicorn>=0.27
+pandas>=2.2
+numpy>=1.26
+yfinance>=0.2.50
+pydantic>=2.12,<3.0
+python-dotenv>=1.2.2
+requests>=2.31
+typing_extensions>=4.15.0
+plotly>=5.22
+# Optional external DB / Cache drivers (platform falls back cleanly if omitted or unconfigured)
+psycopg[binary]>=3.1
+redis>=5.0
