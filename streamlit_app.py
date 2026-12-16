@@ -364,6 +364,40 @@ with tab_desk:
         st.subheader("📋 Executive Trading Desk Brief")
         st.markdown(r.get("final_brief", "_No brief produced._"))
 
+        if "last_order_msg" in st.session_state:
+            st.success(st.session_state.pop("last_order_msg"))
+
+        pending_desk_orders = [
+            o for o in list_orders(account_id=selected_acct_id, limit=20)
+            if o["status"] == "PENDING_HUMAN_APPROVAL"
+        ]
+        if pending_desk_orders:
+            st.subheader("⏳ Human-in-the-Loop Approval Queue")
+            for ord_row in pending_desk_orders:
+                with st.container(border=True):
+                    c_inf, c_b1, c_b2 = st.columns([4, 1.2, 1])
+                    with c_inf:
+                        st.markdown(
+                            f"**{ord_row['order_id']}** · **{ord_row['side']} {ord_row['quantity']} {ord_row['symbol']}** "
+                            f"({ord_row['instrument_type']} @ ₹{ord_row['limit_price']}) · Target `{ord_row['broker_target']}`"
+                        )
+                        st.caption(f"Strategy: {ord_row['strategy_name']} · {ord_row['risk_notes']}")
+                    with c_b1:
+                        if st.button("✅ Approve & Execute", key=f"desk_app_{ord_row['order_id']}", type="primary", use_container_width=True):
+                            try:
+                                updated = dispatch_order_after_human_approval(ord_row["order_id"])
+                                st.session_state["last_order_msg"] = (
+                                    f"Executed {updated['order_id']}: {updated['status']} (Ref: {updated['broker_ref']})"
+                                )
+                                st.rerun()
+                            except Exception as ex:
+                                st.error(str(ex))
+                    with c_b2:
+                        if st.button("❌ Cancel", key=f"desk_can_{ord_row['order_id']}", use_container_width=True):
+                            cancel_staged_order(ord_row["order_id"])
+                            st.session_state["last_order_msg"] = f"Cancelled order {ord_row['order_id']}."
+                            st.rerun()
+
         st.subheader("🧩 Individual Agent Reports & Scoped Tool Calls")
         for rep in r.get("agent_reports", []):
             with st.expander(f"{rep['label']} (`{rep['agent_id']}`)", expanded=False):
